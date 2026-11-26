@@ -1,0 +1,10 @@
+node_modules
+dist
+.env
+.env.local
+*.log
+.DS_Store
+.edge-test
+scripts/*.mjs
+tsconfig.tsbuildinfo
+screenshots
