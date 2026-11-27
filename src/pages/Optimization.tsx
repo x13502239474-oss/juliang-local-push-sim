@@ -141,7 +141,7 @@ export default function Optimization() {
       </Panel>
 
       <Panel title="诊断规则说明">
-        <div className="grid grid-cols-2 gap-x-8 gap-y-2 text-[12px] text-ink-500 leading-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2 text-[12px] text-ink-500 leading-6">
           <div>点击率低于 1.4% → 建议更换素材</div>
           <div>CPC 高于行业基准 1.55 倍 → 建议下调出价</div>
           <div>点击→下单转化率低于行业均值一半 → 建议优化人群或商品</div>

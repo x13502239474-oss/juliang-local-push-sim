@@ -43,7 +43,7 @@ const TEMPLATES: EventTemplate[] = [
   {
     name: '商家临时追加预算', type: 'budget_change', duration: 14,
     description: '部分商家临时追加推广预算，竞争热度上升但成交机会增多。',
-    build: () => ({ industries: pick(INDUSTRIES) ? [pick(INDUSTRIES)] : [], cities: [], demandFactor: rand(1.1, 1.25), cpcFactor: rand(1.06, 1.15) }),
+    build: () => ({ industries: [pick(INDUSTRIES)], cities: [], demandFactor: rand(1.1, 1.25), cpcFactor: rand(1.06, 1.15) }),
   },
   {
     name: '区域流量异常', type: 'traffic_anomaly', duration: 8,

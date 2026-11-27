@@ -7,13 +7,38 @@ export const INDUSTRIES = [
 export type Industry = (typeof INDUSTRIES)[number]
 
 export const GOALS = [
-  '门店推广', '团购套餐推广', '商品推广', '直播间推广', '品牌曝光', '到店引流',
+  '门店推广', '商品推广', '团购套餐推广', '直播间推广', '短视频推广', '获取线索',
 ] as const
-export type Goal = (typeof GOALS)[number]
+export type Goal = (typeof GOALS)[number] | '品牌曝光' | '到店引流'
 
-export type CampaignStatus = 'active' | 'paused' | 'completed' | 'deleted'
+export const PROMOTION_OBJECTS = [
+  '门店', '商品', '团购套餐', '直播间', '短视频素材',
+] as const
+export type PromotionObject = (typeof PROMOTION_OBJECTS)[number]
+
+export type CampaignStatus =
+  | 'not_started'
+  | 'reviewing'
+  | 'rejected'
+  | 'active'
+  | 'paused'
+  | 'budget_exhausted'
+  | 'completed'
+  | 'deleted'
+
 export type BidType = 'auto' | 'manual'
 export type RegionMode = 'nationwide' | 'province' | 'city' | 'district'
+export type DeliverySpeed = 'standard' | 'accelerated'
+export type CostControl = 'balanced' | 'strict' | 'max_conversion'
+
+export interface AdAccount {
+  id: string
+  name: string
+  advertiserId: string
+  role: string
+  region: string
+  status: 'normal' | 'warning'
+}
 
 export interface Product {
   id: string
@@ -62,6 +87,13 @@ export interface Creative {
   tint: string
 }
 
+export interface AdCopy {
+  title: string
+  copy: string
+  cta: string
+  landingPage: string
+}
+
 /** 全漏斗指标：点击 → 咨询 → 下单 → 支付 → 核销 */
 export interface Metrics {
   impressions: number
@@ -77,8 +109,12 @@ export interface Metrics {
 export interface Campaign {
   id: string
   name: string
+  accountId?: string
+  adGroupName?: string
   merchantId: string
   goal: Goal
+  promotionObject?: PromotionObject
+  productId?: string
   industry: Industry
   regionMode: RegionMode
   regions: string[]
@@ -89,10 +125,17 @@ export interface Campaign {
   bidAmount: number
   targetCpa: number
   budgetMode: 'uniform' | 'peak'
+  deliverySpeed?: DeliverySpeed
+  costControl?: CostControl
   startDate: string
   endDate: string
   creativeIds: string[]
+  adCopy?: AdCopy
   status: CampaignStatus
+  reviewNote?: string
+  reviewTicksLeft?: number
+  lowCtrStreak?: number
+  zeroSpendHours?: number
   metrics: Metrics
   createdAt: number
   updatedAt: number
@@ -129,10 +172,22 @@ export interface MarketEvent {
   durationMs: number
 }
 
+export type TransactionType =
+  | 'initial'
+  | 'ad_spend'
+  | 'settlement'
+  | 'agency_fee'
+  | 'operating_cost'
+  | 'recharge'
+  | 'refund'
+  | 'budget_freeze'
+  | 'budget_release'
+  | 'adjustment'
+
 export interface Transaction {
   id: string
   timestamp: number
-  type: 'initial' | 'ad_spend' | 'settlement' | 'agency_fee' | 'operating_cost'
+  type: TransactionType
   amount: number
   balanceAfter: number
   campaignId?: string
@@ -145,6 +200,7 @@ export interface DailyReport {
   spend: number
   transactionAmount: number
   orders: number
+  payments?: number
   settlement: number
   agencyFee: number
   operatingCost: number
@@ -155,6 +211,17 @@ export interface DailyReport {
   fulfillments: number
 }
 
+export interface HourlyPoint {
+  timestamp: number
+  date: string
+  hour: number
+  spend: number
+  transactionAmount: number
+  impressions: number
+  clicks: number
+  payments: number
+}
+
 export interface DailyCampaignMetric extends Metrics {
   date: string
   campaignId: string
@@ -163,6 +230,10 @@ export interface DailyCampaignMetric extends Metrics {
 export interface Account {
   initialCapital: number
   balance: number
+  frozenBalance: number
+  totalRecharge: number
+  totalRefund: number
+  totalAdjustment: number
   totalAdSpend: number
   totalTransactionAmount: number
   totalOrders: number
@@ -196,11 +267,25 @@ export interface OperationLog {
   campaignId?: string
 }
 
+export interface AnomalyAlert {
+  id: string
+  severity: 'high' | 'medium' | 'low'
+  category: 'fast_spend' | 'budget_low' | 'ctr_drop' | 'cpa_high' | 'zero_spend' | 'balance_low' | 'review_rejected'
+  title: string
+  detail: string
+  campaignId?: string
+  campaignName?: string
+  metricLabel?: string
+}
+
 export interface SimState {
+  adAccounts: AdAccount[]
+  activeAccountId: string
   account: Account
   campaigns: Campaign[]
   transactions: Transaction[]
   dailyReports: DailyReport[]
+  hourlySnapshots: HourlyPoint[]
   dailyCampaignMetrics: DailyCampaignMetric[]
   cityStats: Record<string, Metrics>
   hourStats: Record<string, Metrics>
@@ -208,6 +293,7 @@ export interface SimState {
   logs: OperationLog[]
   events: MarketEvent[]
   competitors: Competitor[]
+  savedDraft: unknown | null
   lastTick: number
   simDays: number
   paused: boolean

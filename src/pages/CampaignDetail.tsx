@@ -72,6 +72,14 @@ export default function CampaignDetail() {
   }
 
   const saveEdit = () => {
+    if (form.targeting && form.targeting.activeHours.length === 0) {
+      showToast('请至少选择 1 个投放时段，否则计划将无法投放', 'error')
+      return
+    }
+    if ((form.dailyBudget ?? 1) <= 0 || (form.totalBudget ?? 1) < (form.dailyBudget ?? 1)) {
+      showToast('请确保日预算大于 0 且总预算不小于日预算', 'error')
+      return
+    }
     const clean: Partial<Campaign> = {}
     for (const [k, v] of Object.entries(form)) {
       if (v !== undefined) (clean as Record<string, unknown>)[k] = v

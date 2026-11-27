@@ -44,7 +44,7 @@ export default function Merchants() {
       </div>
 
       <Panel bodyClass="p-0">
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-line">
+        <div className="flex items-center gap-2.5 px-4 py-3 border-b border-line flex-wrap">
           <div className="relative">
             <Search size={14} className="absolute left-2.5 top-2 text-ink-400" />
             <input className="field w-[240px] pl-8" placeholder="搜索商家名称 / 商品" value={search} onChange={(e) => setSearch(e.target.value)} />

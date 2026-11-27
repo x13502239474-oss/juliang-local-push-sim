@@ -51,7 +51,6 @@ export function TrendChart({
           {common}
           {series.map((s) => {
             const props = {
-              key: s.key,
               type: (s.type === 'bar' ? undefined : 'monotone') as 'monotone' | undefined,
               dataKey: s.key,
               name: s.name,
@@ -59,9 +58,9 @@ export function TrendChart({
               fill: s.color,
               yAxisId: dual ? (s.yAxis ?? 'left') : undefined,
             }
-            if (s.type === 'bar') return <Bar {...props} radius={[2, 2, 0, 0]} barSize={18} opacity={0.85} />
-            if (s.type === 'area' || useArea) return <Area {...props} fillOpacity={0.12} strokeWidth={2} />
-            return <Line {...props} strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
+            if (s.type === 'bar') return <Bar key={s.key} {...props} radius={[2, 2, 0, 0]} barSize={18} opacity={0.85} />
+            if (s.type === 'area' || useArea) return <Area key={s.key} {...props} fillOpacity={0.12} strokeWidth={2} />
+            return <Line key={s.key} {...props} strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
           })}
         </Chart>
       </ResponsiveContainer>

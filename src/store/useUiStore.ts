@@ -1,8 +1,10 @@
 import { create } from 'zustand'
+import { makeRange, type RangeState } from '@/components/filters'
+import { SIM_START, dateKey } from '@/utils/date'
 
 export type PageKey =
   | 'dashboard' | 'campaigns' | 'create' | 'detail'
-  | 'reports' | 'finance' | 'optimization' | 'merchants'
+  | 'reports' | 'finance' | 'optimization' | 'merchants' | 'profile'
 
 export interface Toast {
   id: number
@@ -22,6 +24,16 @@ interface UiStore {
   page: PageKey
   detailId: string | null
   presetMerchantId: string | null
+  sidebarCollapsed: boolean
+  globalRange: RangeState
+  helpOpen: boolean
+  notifOpen: boolean
+  readNotifIds: string[]
+  setSidebarCollapsed: (v: boolean) => void
+  setGlobalRange: (r: RangeState) => void
+  setHelpOpen: (v: boolean) => void
+  setNotifOpen: (v: boolean) => void
+  markNotifsRead: (ids: string[]) => void
   setPresetMerchant: (id: string | null) => void
   navigate: (page: PageKey, detailId?: string) => void
   toasts: Toast[]
@@ -38,9 +50,19 @@ export const useUiStore = create<UiStore>((set, get) => ({
   page: 'dashboard',
   detailId: null,
   presetMerchantId: null,
+  sidebarCollapsed: false,
+  globalRange: makeRange('today', dateKey(SIM_START)),
+  helpOpen: false,
+  notifOpen: false,
+  readNotifIds: [],
+  setSidebarCollapsed: (v) => set({ sidebarCollapsed: v }),
+  setGlobalRange: (r) => set({ globalRange: r }),
+  setHelpOpen: (v) => set({ helpOpen: v }),
+  setNotifOpen: (v) => set({ notifOpen: v }),
+  markNotifsRead: (ids) => set((s) => ({ readNotifIds: Array.from(new Set([...s.readNotifIds, ...ids])) })),
   setPresetMerchant: (id) => set({ presetMerchantId: id }),
   navigate: (page, detailId) => {
-    set({ page, detailId: detailId ?? null })
+    set({ page, detailId: detailId ?? null, notifOpen: false })
     window.scrollTo({ top: 0 })
   },
   toasts: [],
